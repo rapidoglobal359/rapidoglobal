@@ -2407,13 +2407,32 @@ async function cambiarEstadoTarjeta(
         id
       );
 
-    await updateDoc(
-      referencia,
-      {
-        estado: estadoNuevo
-      }
-    );
+     const actualizacionEstado = {
+  estado: estadoNuevo
+};
 
+// Registrar fecha de recepción en bodega
+if (
+  estadoNuevo === "Recibido en bodega" &&
+  !paquete.fechaRecepcionBodega
+) {
+  actualizacionEstado.fechaRecepcionBodega = new Date();
+}
+
+// Registrar fecha de llegada a Venezuela
+if (
+  estadoNuevo === "Llegó a Venezuela" &&
+  !paquete.fechaLlegadaVenezuela
+) {
+  actualizacionEstado.fechaLlegadaVenezuela = new Date();
+}
+
+await updateDoc(
+  referencia,
+  actualizacionEstado
+);
+    
+    
     /*
      * NO llamamos cargarPrealertas().
      *
