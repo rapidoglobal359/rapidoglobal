@@ -3715,7 +3715,9 @@ anunciarAlertaEscaneoRG("¡No encontrado!");
     }
 
     const [id, paquete] = paqueteEncontrado;
-
+   
+    const referencia = doc(db, "prealertas", id);
+    
     const estadoAnterior =
       paquete.estado || "Prealertado";
 
