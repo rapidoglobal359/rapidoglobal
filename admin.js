@@ -1479,6 +1479,46 @@ if (datos.fecha) {
   }
 }
   
+
+  // ======================================================
+// FECHAS DE RECEPCIÓN Y LLEGADA A VENEZUELA
+// ======================================================
+
+function formatearFechaMovimientoRG(fecha) {
+
+  if (!fecha) {
+    return "Pendiente";
+  }
+
+  const fechaReal =
+    typeof fecha.toDate === "function"
+      ? fecha.toDate()
+      : new Date(fecha);
+
+  if (isNaN(fechaReal.getTime())) {
+    return "No disponible";
+  }
+
+  return new Intl.DateTimeFormat("es-CO", {
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  }).format(fechaReal);
+}
+
+const fechaHoraRecepcion =
+  formatearFechaMovimientoRG(
+    datos.fechaRecepcionBodega
+  );
+
+const fechaHoraVenezuela =
+  formatearFechaMovimientoRG(
+    datos.fechaLlegadaVenezuela
+  );
   
   tarjeta.innerHTML = `
 
