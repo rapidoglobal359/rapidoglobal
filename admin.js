@@ -3689,15 +3689,31 @@ anunciarAlertaEscaneoRG("¡No encontrado!");
 
     }
 
-    const referencia =
-      doc(db, "prealertas", id);
+   const actualizacionEscaneo = {
+  estado: nuevoEstado
+};
 
-    await updateDoc(
-      referencia,
-      {
-        estado: nuevoEstado
-      }
-    );
+// Fecha y hora de recepción en bodega
+if (
+  nuevoEstado === "Recibido en bodega" &&
+  !paquete.fechaRecepcionBodega
+) {
+  actualizacionEscaneo.fechaRecepcionBodega = new Date();
+}
+
+// Fecha y hora de llegada a Venezuela
+if (
+  nuevoEstado === "Llegó a Venezuela" &&
+  !paquete.fechaLlegadaVenezuela
+) {
+  actualizacionEscaneo.fechaLlegadaVenezuela = new Date();
+}
+
+await updateDoc(
+  referencia,
+  actualizacionEscaneo
+);
+    
 
 
     // ALERTA DE VOZ SEGÚN EL NUEVO ESTADO
