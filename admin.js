@@ -1589,6 +1589,26 @@ const fechaHoraVenezuela =
 
 </p>
 
+<p style="
+  margin:8px 0;
+  padding:10px;
+  background:#eaf5ee;
+  border-radius:8px;
+">
+  <strong>📥 Recibido en bodega:</strong><br>
+  ${fechaHoraRecepcion}
+</p>
+
+<p style="
+  margin:8px 0;
+  padding:10px;
+  background:#eaf2fa;
+  border-radius:8px;
+">
+  <strong>🇻🇪 Llegada a Venezuela:</strong><br>
+  ${fechaHoraVenezuela}
+</p>
+
 <div
   id="conteosCliente-${id}"
   style="
