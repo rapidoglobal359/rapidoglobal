@@ -24,9 +24,10 @@ import {
   deleteDoc,
   onSnapshot,
   query,
-  where
+  where,
+  runTransaction,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
 
 const funciones = getFunctions(
   getApp(),
