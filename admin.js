@@ -1017,6 +1017,18 @@ onSnapshot(
 let datosPrealertas = {};
 
 // ======================================================
+// INVENTARIO DE BODEGA - RÁPIDO GLOBAL
+// ======================================================
+
+const COLECCION_INVENTARIO_RG = "inventarioBodega";
+const COLECCION_CAJAS_RG = "cajasBodega";
+const COLECCION_MOVIMIENTOS_RG = "movimientosBodega";
+
+let datosInventarioBodegaRG = {};
+let cajasInventarioBodegaRG = {};
+let inventarioCargadoRG = false;
+
+// ======================================================
 // CONTADORES DE PAQUETES POR CLIENTE
 // ======================================================
 
