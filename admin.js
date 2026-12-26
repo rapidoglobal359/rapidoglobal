@@ -4175,17 +4175,41 @@ anunciarAlertaEscaneoRG("¡No encontrado!");
   );
     
 
-    // ALERTA DE VOZ SEGÚN EL NUEVO ESTADO
+  // ALERTA DE VOZ SEGÚN EL NUEVO ESTADO
 
 if (nuevoEstado === "Recibido en bodega") {
 
-  anunciarAlertaEscaneoRG("¡Recibido en bodega!");
+  anunciarAlertaEscaneoRG(
+    "Paquete de " +
+    resultadoInventario.cliente +
+    " recibido en bodega. Tiene " +
+    resultadoInventario.paquetesCliente +
+    " paquetes almacenados. Asignado a la caja número " +
+    resultadoInventario.cajaNumero
+  );
 
 } else if (nuevoEstado === "Llegó a Venezuela") {
 
-  anunciarAlertaEscaneoRG("¡Llegó a Venezuela!");
+  const mensajeCliente =
+    resultadoInventario.paquetesCliente === 0
+      ? resultadoInventario.cliente +
+        " ya no tiene paquetes almacenados."
+      : resultadoInventario.cliente +
+        " tiene " +
+        resultadoInventario.paquetesCliente +
+        " paquetes almacenados.";
+
+  anunciarAlertaEscaneoRG(
+    "Paquete de " +
+    resultadoInventario.cliente +
+    ". Llegó a Venezuela. Retirado de la caja número " +
+    resultadoInventario.cajaNumero +
+    ". " +
+    mensajeCliente
+  );
 
 }
+    
     
     // Actualizar datos locales y tablero.
 
