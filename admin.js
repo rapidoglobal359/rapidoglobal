@@ -3570,27 +3570,20 @@ async function abrirEscaner() {
 
                 try {
 
-                  const referencia =
-                    doc(
-                      db,
-                      "prealertas",
-                      documento.id
-                    );
+                
 
+              
+                 // ==================================================
 
-                  // ==================================================
-                  // GUARDAR ESTADO EN FIRESTORE
-                  // ==================================================
+                // GUARDAR ESTADO Y ACTUALIZAR INVENTARIO RG
+              // ==================================================
 
-                  await updateDoc(
-                    referencia,
-                    {
-                      estado:
-                        nuevoEstado
-                    }
-                  );
-
-
+                const resultadoInventario =
+               await cambiarEstadoConInventarioRG(
+               documento.id,
+               nuevoEstado
+               );
+                  
                   // ==================================================
                   // ACTUALIZAR DATOS LOCALES
                   // ==================================================
