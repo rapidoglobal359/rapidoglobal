@@ -4168,32 +4168,12 @@ anunciarAlertaEscaneoRG("¡No encontrado!");
 
     }
 
-   const actualizacionEscaneo = {
-  estado: nuevoEstado
-};
-
-// Fecha y hora de recepción en bodega
-if (
-  nuevoEstado === "Recibido en bodega" &&
-  !paquete.fechaRecepcionBodega
-) {
-  actualizacionEscaneo.fechaRecepcionBodega = new Date();
-}
-
-// Fecha y hora de llegada a Venezuela
-if (
-  nuevoEstado === "Llegó a Venezuela" &&
-  !paquete.fechaLlegadaVenezuela
-) {
-  actualizacionEscaneo.fechaLlegadaVenezuela = new Date();
-}
-
-await updateDoc(
-  referencia,
-  actualizacionEscaneo
-);
+    const resultadoInventario =
+  await cambiarEstadoConInventarioRG(
+    id,
+    nuevoEstado
+  );
     
-
 
     // ALERTA DE VOZ SEGÚN EL NUEVO ESTADO
 
