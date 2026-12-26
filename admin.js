@@ -1155,11 +1155,15 @@ async function cambiarEstadoConInventarioRG(
       await transaction.get(configRef);
 
     const nombreCliente =
-      paquete.nombreCliente ||
-      paquete.nombre ||
-      paquete.cliente ||
-      "Cliente";
-
+  paquete.nombreCliente ||
+  paquete.nombre ||
+  paquete.cliente?.nombre ||
+  (
+    typeof paquete.cliente === "string"
+      ? paquete.cliente
+      : "Cliente"
+  );
+    
     const tracking =
       paquete.tracking || "Sin tracking";
 
