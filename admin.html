@@ -78,6 +78,61 @@ Esperando escaneo...
 
 <hr>
 
+<!-- INICIO INVENTARIO DE BODEGA RÁPIDO GLOBAL -->
+
+<section id="moduloInventarioRG">
+
+  <h2>📦 Inventario de bodega</h2>
+
+  <p>Consulta dónde están almacenados los paquetes de tus clientes.</p>
+
+  <hr>
+
+  <h3>📦 Consultar por número de caja</h3>
+
+  <input
+    type="number"
+    id="buscarCajaInventario"
+    placeholder="Escribe el número de caja"
+    min="1"
+  >
+
+  <button type="button" id="btnBuscarCajaInventario">
+    Consultar caja
+  </button>
+
+  <div id="resultadoCajaInventario"></div>
+
+  <hr>
+
+  <h3>👤 Buscar paquetes por cliente</h3>
+
+  <input
+    type="text"
+    id="buscarClienteInventario"
+    placeholder="Nombre del cliente"
+  >
+
+  <button type="button" id="btnBuscarClienteInventario">
+    Buscar cliente
+  </button>
+
+  <div id="resultadoClienteInventario"></div>
+
+  <hr>
+
+  <h3>📊 Resumen del inventario</h3>
+
+  <div id="resumenInventarioRG">
+    <p>El inventario aparecerá aquí.</p>
+  </div>
+
+</section>
+
+<!-- FIN INVENTARIO DE BODEGA RÁPIDO GLOBAL -->
+
+<hr>
+
 <h2>📦 Prealertas</h2>
 
 <div id="listaAdmin">
