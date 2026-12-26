@@ -1024,6 +1024,8 @@ const COLECCION_INVENTARIO_RG = "inventarioBodega";
 const COLECCION_CAJAS_RG = "cajasBodega";
 const COLECCION_MOVIMIENTOS_RG = "movimientosBodega";
 
+const MAX_PAQUETES_POR_CAJA_RG = 20;
+
 let datosInventarioBodegaRG = {};
 let cajasInventarioBodegaRG = {};
 let inventarioCargadoRG = false;
