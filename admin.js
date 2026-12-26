@@ -1088,6 +1088,408 @@ function recalcularConteosPorCliente() {
 
 let escuchaPrealertasActiva = false;
 
+// ======================================================
+// INVENTARIO RG - CONTROL CENTRAL DE ENTRADAS Y SALIDAS
+// ======================================================
+
+async function cambiarEstadoConInventarioRG(
+  prealertaId,
+  nuevoEstado
+) {
+
+  const prealertaRef = doc(db, "prealertas", prealertaId);
+
+  const inventarioRef = doc(
+    db,
+    COLECCION_INVENTARIO_RG,
+    prealertaId
+  );
+
+  const movimientoRef = doc(
+    collection(db, COLECCION_MOVIMIENTOS_RG)
+  );
+
+  const configRef = doc(
+    db,
+    "configuracionBodega",
+    "estado"
+  );
+
+  return await runTransaction(db, async (transaction) => {
+
+    // ==========================================
+    // LECTURAS INICIALES
+    // ==========================================
+
+    const prealertaSnap =
+      await transaction.get(prealertaRef);
+
+    if (!prealertaSnap.exists()) {
+      throw new Error("No se encontró la prealerta.");
+    }
+
+    const paquete = prealertaSnap.data();
+
+    const estadoActual =
+      paquete.estado || "Prealertado";
+
+    const uid = paquete.uid;
+
+    if (!uid) {
+      throw new Error("El paquete no tiene un cliente asociado.");
+    }
+
+    const inventarioSnap =
+      await transaction.get(inventarioRef);
+
+    const clienteRef = doc(
+      db,
+      "clientesBodega",
+      uid
+    );
+
+    const clienteSnap =
+      await transaction.get(clienteRef);
+
+    const configSnap =
+      await transaction.get(configRef);
+
+    const nombreCliente =
+      paquete.nombreCliente ||
+      paquete.nombre ||
+      paquete.cliente ||
+      "Cliente";
+
+    const tracking =
+      paquete.tracking || "Sin tracking";
+
+    const datosCliente = clienteSnap.exists()
+      ? clienteSnap.data()
+      : {};
+
+    const cajasCliente =
+      datosCliente.cajas || {};
+
+    // ==========================================
+    // ENTRADA A BODEGA
+    // ==========================================
+
+    if (nuevoEstado === "Recibido en bodega") {
+
+      if (estadoActual !== "Prealertado") {
+        throw new Error(
+          "Este paquete no está en estado Prealertado."
+        );
+      }
+
+      if (
+        inventarioSnap.exists() &&
+        inventarioSnap.data().activo === true
+      ) {
+        throw new Error(
+          "Este paquete ya está registrado en el inventario."
+        );
+      }
+
+      const maxCaja = configSnap.exists()
+        ? Number(configSnap.data().maxCaja) || 0
+        : 0;
+
+      const cajas = [];
+
+      // Leer las cajas existentes antes de escribir.
+
+      for (let numero = 1; numero <= maxCaja; numero++) {
+
+        const cajaRef = doc(
+          db,
+          COLECCION_CAJAS_RG,
+          "caja_" + numero
+        );
+
+        const cajaSnap =
+          await transaction.get(cajaRef);
+
+        cajas.push({
+          numero: numero,
+          ref: cajaRef,
+          ocupados: cajaSnap.exists()
+            ? Number(cajaSnap.data().ocupados) || 0
+            : 0
+        });
+
+      }
+
+      let cajaElegida = null;
+
+      // Priorizar una caja donde el cliente
+      // ya tenga paquetes.
+
+      const numerosCliente = Object.keys(cajasCliente)
+        .filter(numero => Number(cajasCliente[numero]) > 0)
+        .map(Number)
+        .sort((a, b) => a - b);
+
+      for (const numero of numerosCliente) {
+
+        const caja = cajas.find(item =>
+          item.numero === numero &&
+          item.ocupados < MAX_PAQUETES_POR_CAJA_RG
+        );
+
+        if (caja) {
+          cajaElegida = caja;
+          break;
+        }
+
+      }
+
+      // Buscar cualquier otra caja disponible.
+
+      if (!cajaElegida) {
+
+        cajaElegida = cajas.find(item =>
+          item.ocupados < MAX_PAQUETES_POR_CAJA_RG
+        );
+
+      }
+
+      let crearCajaNueva = false;
+
+      // Si todas están llenas, crear la siguiente.
+
+      if (!cajaElegida) {
+
+        const numeroNuevo = maxCaja + 1;
+
+        const cajaRef = doc(
+          db,
+          COLECCION_CAJAS_RG,
+          "caja_" + numeroNuevo
+        );
+
+        const cajaSnap =
+          await transaction.get(cajaRef);
+
+        if (cajaSnap.exists()) {
+          throw new Error(
+            "La siguiente caja ya existe. Revisa la numeración del inventario."
+          );
+        }
+
+        cajaElegida = {
+          numero: numeroNuevo,
+          ref: cajaRef,
+          ocupados: 0
+        };
+
+        crearCajaNueva = true;
+
+      }
+
+      // ==========================================
+      // ESCRITURAS DE ENTRADA
+      // ==========================================
+
+      const cajasActualizadas = {
+        ...cajasCliente
+      };
+
+      cajasActualizadas[cajaElegida.numero] =
+        (Number(cajasActualizadas[cajaElegida.numero]) || 0) + 1;
+
+      const totalCliente =
+        (Number(datosCliente.total) || 0) + 1;
+
+      transaction.set(inventarioRef, {
+        prealertaId: prealertaId,
+        tracking: tracking,
+        uid: uid,
+        nombreCliente: nombreCliente,
+        cajaNumero: cajaElegida.numero,
+        activo: true,
+        fechaIngreso: serverTimestamp(),
+        fechaSalida: null
+      });
+
+      transaction.set(cajaElegida.ref, {
+        numero: cajaElegida.numero,
+        ocupados: cajaElegida.ocupados + 1,
+        actualizadaEn: serverTimestamp()
+      }, { merge: true });
+
+      transaction.set(clienteRef, {
+        uid: uid,
+        nombreCliente: nombreCliente,
+        total: totalCliente,
+        cajas: cajasActualizadas,
+        actualizadaEn: serverTimestamp()
+      }, { merge: true });
+
+      if (crearCajaNueva) {
+        transaction.set(configRef, {
+          maxCaja: cajaElegida.numero,
+          actualizadaEn: serverTimestamp()
+        }, { merge: true });
+      }
+
+      transaction.update(prealertaRef, {
+        estado: nuevoEstado,
+        fechaRecepcionBodega: serverTimestamp()
+      });
+
+      transaction.set(movimientoRef, {
+        prealertaId: prealertaId,
+        tracking: tracking,
+        uid: uid,
+        nombreCliente: nombreCliente,
+        tipo: "entrada",
+        cajaDestino: cajaElegida.numero,
+        estadoAnterior: estadoActual,
+        estadoNuevo: nuevoEstado,
+        fecha: serverTimestamp()
+      });
+
+      return {
+        tipo: "entrada",
+        cliente: nombreCliente,
+        tracking: tracking,
+        cajaNumero: cajaElegida.numero,
+        paquetesCliente: totalCliente
+      };
+
+    }
+
+    // ==========================================
+    // SALIDA DE BODEGA
+    // ==========================================
+
+    if (nuevoEstado === "Llegó a Venezuela") {
+
+      if (estadoActual !== "Recibido en bodega") {
+        throw new Error(
+          "Este paquete no está registrado como recibido en bodega."
+        );
+      }
+
+      if (
+        !inventarioSnap.exists() ||
+        inventarioSnap.data().activo !== true
+      ) {
+        throw new Error(
+          "No se encontró este paquete activo en el inventario."
+        );
+      }
+
+      const inventario = inventarioSnap.data();
+
+      const numeroCaja = Number(inventario.cajaNumero);
+
+      const cajaRef = doc(
+        db,
+        COLECCION_CAJAS_RG,
+        "caja_" + numeroCaja
+      );
+
+      const cajaSnap =
+        await transaction.get(cajaRef);
+
+      if (!cajaSnap.exists()) {
+        throw new Error(
+          "No se encontró la caja asignada al paquete."
+        );
+      }
+
+      const ocupados =
+        Number(cajaSnap.data().ocupados) || 0;
+
+      if (ocupados <= 0) {
+        throw new Error(
+          "El contador de la caja no es válido."
+        );
+      }
+
+      const cajasActualizadas = {
+        ...cajasCliente
+      };
+
+      const cantidadEnCaja =
+        Number(cajasActualizadas[numeroCaja]) || 0;
+
+      if (cantidadEnCaja <= 0) {
+        throw new Error(
+          "No se encontró la asignación del cliente en esa caja."
+        );
+      }
+
+      if (cantidadEnCaja === 1) {
+        delete cajasActualizadas[numeroCaja];
+      } else {
+        cajasActualizadas[numeroCaja] =
+          cantidadEnCaja - 1;
+      }
+
+      const totalCliente = Math.max(
+        0,
+        (Number(datosCliente.total) || 0) - 1
+      );
+
+      // ==========================================
+      // ESCRITURAS DE SALIDA
+      // ==========================================
+
+      transaction.update(inventarioRef, {
+        activo: false,
+        fechaSalida: serverTimestamp()
+      });
+
+      transaction.update(cajaRef, {
+        ocupados: ocupados - 1,
+        actualizadaEn: serverTimestamp()
+      });
+
+      transaction.set(clienteRef, {
+        uid: uid,
+        nombreCliente: nombreCliente,
+        total: totalCliente,
+        cajas: cajasActualizadas,
+        actualizadaEn: serverTimestamp()
+      }, { merge: true });
+
+      transaction.update(prealertaRef, {
+        estado: nuevoEstado,
+        fechaLlegadaVenezuela: serverTimestamp()
+      });
+
+      transaction.set(movimientoRef, {
+        prealertaId: prealertaId,
+        tracking: tracking,
+        uid: uid,
+        nombreCliente: nombreCliente,
+        tipo: "salida",
+        cajaOrigen: numeroCaja,
+        estadoAnterior: estadoActual,
+        estadoNuevo: nuevoEstado,
+        fecha: serverTimestamp()
+      });
+
+      return {
+        tipo: "salida",
+        cliente: nombreCliente,
+        tracking: tracking,
+        cajaNumero: numeroCaja,
+        paquetesCliente: totalCliente
+      };
+
+    }
+
+    throw new Error(
+      "El estado seleccionado no está permitido por el inventario."
+    );
+
+  });
+
+}
 
 // ======================================================
 // CREAR TABLERO DE 3 COLUMNAS
