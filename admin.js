@@ -1514,6 +1514,95 @@ const datosUsuario = usuarioSnap.empty
 }
 
 // ======================================================
+// INVENTARIO RG - BUSCAR CAJA
+// ======================================================
+
+async function buscarCajaInventarioRG() {
+
+  const numeroCaja = Number(
+    document.getElementById("buscarCajaInventario").value
+  );
+
+  const resultado = document.getElementById(
+    "resultadoCajaInventario"
+  );
+
+  if (!Number.isInteger(numeroCaja) || numeroCaja < 1) {
+    resultado.textContent = "Introduce un número de caja válido.";
+    return;
+  }
+
+  resultado.textContent = "Buscando paquetes...";
+
+  try {
+
+    const consulta = query(
+      collection(db, COLECCION_INVENTARIO_RG),
+      where("cajaNumero", "==", numeroCaja),
+      where("activo", "==", true)
+    );
+
+    const paquetesSnap = await getDocs(consulta);
+
+    resultado.innerHTML = "";
+
+    if (paquetesSnap.empty) {
+      resultado.textContent =
+        "La caja " + numeroCaja + " está vacía.";
+      return;
+    }
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = "📦 Caja " + numeroCaja;
+    resultado.appendChild(titulo);
+
+    const lista = document.createElement("div");
+
+    paquetesSnap.forEach(documento => {
+
+      const paquete = documento.data();
+
+      const tarjeta = document.createElement("div");
+
+      tarjeta.style.padding = "10px";
+      tarjeta.style.marginBottom = "8px";
+      tarjeta.style.border = "1px solid #ddd";
+      tarjeta.style.borderRadius = "8px";
+
+      const cliente = document.createElement("p");
+      cliente.textContent =
+        "Cliente: " + (paquete.nombreCliente || "Sin nombre");
+
+      const tracking = document.createElement("p");
+      tracking.textContent =
+        "Tracking: " + (paquete.tracking || "Sin tracking");
+
+      tarjeta.appendChild(cliente);
+      tarjeta.appendChild(tracking);
+
+      lista.appendChild(tarjeta);
+
+    });
+
+    resultado.appendChild(lista);
+
+    const total = document.createElement("p");
+    total.textContent =
+      "Total: " + paquetesSnap.size + " paquetes de 20.";
+    resultado.appendChild(total);
+
+  } catch (error) {
+
+    console.error("Error buscando caja:", error);
+
+    resultado.textContent =
+      "No se pudo consultar la caja. Revisa la conexión.";
+
+  }
+
+}
+
+// ======================================================
 // CREAR TABLERO DE 3 COLUMNAS
 // ======================================================
 
