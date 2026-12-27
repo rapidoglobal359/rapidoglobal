@@ -1148,8 +1148,8 @@ const datosUsuario = usuarioSnap.empty
   ? {}
   : usuarioSnap.docs[0].data();
   
-  return await runTransaction(db, async (transaction) => {
-
+  const resultado = await runTransaction(db, async (transaction) => {
+    
     // ==========================================
     // LECTURAS INICIALES
     // ==========================================
