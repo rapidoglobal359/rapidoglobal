@@ -1142,6 +1142,20 @@ async function cambiarEstadoConInventarioRG(
       throw new Error("El paquete no tiene un cliente asociado.");
     }
 
+    // BUSCAR NOMBRE DEL CLIENTE EN USUARIOS
+
+const consultaUsuario = query(
+  collection(db, "usuarios"),
+  where("uid", "==", uid)
+);
+
+const usuarioSnap =
+  await transaction.get(consultaUsuario);
+
+const datosUsuario = usuarioSnap.empty
+  ? {}
+  : usuarioSnap.docs[0].data();
+    
     const inventarioSnap =
       await transaction.get(inventarioRef);
 
