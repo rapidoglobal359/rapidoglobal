@@ -4378,12 +4378,24 @@ const btnCerrarScanner =
     "btnCerrarScanner"
   );
 
-
 if (btnCerrarScanner) {
 
   btnCerrarScanner.addEventListener(
     "click",
-    detenerEscaner
+    async () => {
+
+      await detenerEscaner();
+
+      const contenedor =
+        document.getElementById(
+          "scannerContainer"
+        );
+
+      if (contenedor) {
+        contenedor.style.display = "none";
+      }
+
+    }
   );
 
 }
