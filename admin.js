@@ -1171,7 +1171,8 @@ const datosUsuario = usuarioSnap.empty
     const configSnap =
       await transaction.get(configRef);
 
-    const nombreCliente =
+ const nombreCliente =
+  datosUsuario.nombre ||
   paquete.nombreCliente ||
   paquete.nombre ||
   paquete.cliente?.nombre ||
