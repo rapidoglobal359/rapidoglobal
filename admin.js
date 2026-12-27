@@ -1615,6 +1615,170 @@ if (btnBuscarCajaRG) {
 }
 
 // ======================================================
+// INVENTARIO RG - BUSCAR CLIENTE
+// ======================================================
+
+async function buscarClienteInventarioRG() {
+
+  const busqueda = document.getElementById(
+    "buscarClienteInventario"
+  ).value.trim();
+
+  const resultado = document.getElementById(
+    "resultadoClienteInventario"
+  );
+
+  if (!busqueda) {
+    resultado.textContent = "Introduce el nombre o código del cliente.";
+    return;
+  }
+
+  resultado.textContent = "Buscando cliente...";
+
+  try {
+
+    // BUSCAR POR CÓDIGO RG
+
+    let usuarioSnap = await getDocs(
+      query(
+        collection(db, "usuarios"),
+        where("codigo", "==", busqueda.toUpperCase())
+      )
+    );
+
+    // SI NO APARECE, BUSCAR POR NOMBRE
+
+    if (usuarioSnap.empty) {
+
+      usuarioSnap = await getDocs(
+        query(
+          collection(db, "usuarios"),
+          where("nombre", "==", busqueda)
+        )
+      );
+
+    }
+
+    if (usuarioSnap.empty) {
+      resultado.textContent = "No se encontró ese cliente.";
+      return;
+    }
+
+    const usuario = usuarioSnap.docs[0].data();
+
+    const uidCliente = usuario.uid;
+
+    if (!uidCliente) {
+      resultado.textContent = "El cliente no tiene UID registrado.";
+      return;
+    }
+
+    // BUSCAR SUS PAQUETES ACTIVOS
+
+    const consultaInventario = query(
+      collection(db, COLECCION_INVENTARIO_RG),
+      where("uid", "==", uidCliente)
+    );
+
+    const paquetesSnap = await getDocs(consultaInventario);
+
+    const paquetesActivos = [];
+
+    paquetesSnap.forEach(documento => {
+
+      const paquete = documento.data();
+
+      if (paquete.activo === true) {
+        paquetesActivos.push(paquete);
+      }
+
+    });
+
+    resultado.innerHTML = "";
+
+    const titulo = document.createElement("h3");
+
+    titulo.textContent = "👤 " + usuario.nombre;
+
+    resultado.appendChild(titulo);
+
+    if (paquetesActivos.length === 0) {
+
+      resultado.appendChild(
+        document.createTextNode(
+          "Este cliente no tiene paquetes almacenados."
+        )
+      );
+
+      return;
+
+    }
+
+    const cajas = {};
+
+    paquetesActivos.forEach(paquete => {
+
+      const numeroCaja = paquete.cajaNumero;
+
+      if (!cajas[numeroCaja]) {
+        cajas[numeroCaja] = [];
+      }
+
+      cajas[numeroCaja].push(paquete);
+
+    });
+
+    Object.keys(cajas).forEach(numeroCaja => {
+
+      const seccion = document.createElement("div");
+
+      seccion.style.padding = "12px";
+      seccion.style.marginBottom = "10px";
+      seccion.style.border = "1px solid #ddd";
+      seccion.style.borderRadius = "8px";
+
+      const encabezado = document.createElement("h4");
+
+      encabezado.textContent =
+        "📦 Caja " + numeroCaja +
+        " - " + cajas[numeroCaja].length + " paquetes";
+
+      seccion.appendChild(encabezado);
+
+      cajas[numeroCaja].forEach(paquete => {
+
+        const tracking = document.createElement("p");
+
+        tracking.textContent =
+          "Tracking: " + (paquete.tracking || "Sin tracking");
+
+        seccion.appendChild(tracking);
+
+      });
+
+      resultado.appendChild(seccion);
+
+    });
+
+    const total = document.createElement("h4");
+
+    total.textContent =
+      "Total almacenado: " + paquetesActivos.length + " paquetes.";
+
+    resultado.appendChild(total);
+
+  } catch (error) {
+
+    console.error("Error buscando cliente:", error);
+
+    resultado.textContent =
+      "No se pudo consultar el inventario del cliente.";
+
+  }
+
+}
+
+// ======================================================
 // CREAR TABLERO DE 3 COLUMNAS
 // ======================================================
 
