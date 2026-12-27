@@ -1175,6 +1175,12 @@ const datosUsuario = usuarioSnap.empty
       throw new Error("El paquete no tiene un cliente asociado.");
     }
 
+    if (uid !== uidInicial) {
+  throw new Error(
+    "El cliente de la prealerta ha cambiado. Intenta nuevamente."
+  );
+}
+    
     // BUSCAR NOMBRE DEL CLIENTE EN USUARIOS
 
 const consultaUsuario = query(
