@@ -1602,6 +1602,18 @@ async function buscarCajaInventarioRG() {
 
 }
 
+// CONECTAR BOTÓN DE BÚSQUEDA DE CAJAS
+
+const btnBuscarCajaRG =
+  document.getElementById("btnBuscarCajaInventario");
+
+if (btnBuscarCajaRG) {
+  btnBuscarCajaRG.addEventListener(
+    "click",
+    buscarCajaInventarioRG
+  );
+}
+
 // ======================================================
 // CREAR TABLERO DE 3 COLUMNAS
 // ======================================================
