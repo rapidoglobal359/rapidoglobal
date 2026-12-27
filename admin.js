@@ -1115,6 +1115,39 @@ async function cambiarEstadoConInventarioRG(
     "estado"
   );
 
+  // ==========================================
+// BUSCAR CLIENTE FUERA DE LA TRANSACCIÓN
+// ==========================================
+
+const prealertaInicialSnap =
+  await getDoc(prealertaRef);
+
+if (!prealertaInicialSnap.exists()) {
+  throw new Error("No se encontró la prealerta.");
+}
+
+const paqueteInicial = prealertaInicialSnap.data();
+
+const uidInicial =
+  paqueteInicial.uid ||
+  paqueteInicial.cliente?.uid ||
+  "";
+
+if (!uidInicial) {
+  throw new Error("El paquete no tiene un cliente asociado.");
+}
+
+const consultaUsuario = query(
+  collection(db, "usuarios"),
+  where("uid", "==", uidInicial)
+);
+
+const usuarioSnap = await getDocs(consultaUsuario);
+
+const datosUsuario = usuarioSnap.empty
+  ? {}
+  : usuarioSnap.docs[0].data();
+  
   return await runTransaction(db, async (transaction) => {
 
     // ==========================================
