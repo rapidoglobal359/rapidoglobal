@@ -3329,7 +3329,63 @@ async function cambiarEstadoTarjeta(
     id,
     estadoNuevo
   );
-    
+
+// ======================================================
+// ENVIAR CORREO AL CLIENTE
+// ======================================================
+
+if (
+  estadoNuevo === "Recibido en bodega" ||
+  estadoNuevo === "Llegó a Venezuela"
+) {
+
+  const correoCliente =
+    paquete.cliente?.correo ||
+    paquete.correo ||
+    "";
+
+  const nombreCliente =
+    paquete.cliente?.nombre ||
+    "Cliente";
+
+  if (correoCliente) {
+
+    try {
+
+      await emailjs.send(
+        "service_pvubcrq",
+        "template_1r3aqf9",
+        {
+          to_email: correoCliente,
+          email: correoCliente,
+          nombre: nombreCliente,
+          tracking: paquete.tracking || "",
+          estado: estadoNuevo
+        }
+      );
+
+      console.log(
+        "📧 CORREO ENVIADO A:",
+        correoCliente
+      );
+
+    } catch (errorCorreo) {
+
+      console.error(
+        "ERROR ENVIANDO CORREO:",
+        errorCorreo
+      );
+
+      alert(
+        "⚠️ El estado se actualizó correctamente, " +
+        "pero no se pudo enviar el correo."
+      );
+
+    }
+
+  }
+
+}    
     
     /*
      * NO llamamos cargarPrealertas().
