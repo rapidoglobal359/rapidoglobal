@@ -1133,8 +1133,11 @@ async function cambiarEstadoConInventarioRG(
     const estadoActual =
       paquete.estado || "Prealertado";
 
-    const uid = paquete.uid;
-
+    const uid =
+  paquete.uid ||
+  paquete.cliente?.uid ||
+  "";
+    
     if (!uid) {
       throw new Error("El paquete no tiene un cliente asociado.");
     }
