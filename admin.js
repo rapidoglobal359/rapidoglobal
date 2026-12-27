@@ -1181,21 +1181,9 @@ const datosUsuario = usuarioSnap.empty
   );
 }
     
-    // BUSCAR NOMBRE DEL CLIENTE EN USUARIOS
 
-const consultaUsuario = query(
-  collection(db, "usuarios"),
-  where("uid", "==", uid)
-);
-
-const usuarioSnap =
-  await transaction.get(consultaUsuario);
-
-const datosUsuario = usuarioSnap.empty
-  ? {}
-  : usuarioSnap.docs[0].data();
     
-    const inventarioSnap =
+  const inventarioSnap =
       await transaction.get(inventarioRef);
 
     const clienteRef = doc(
@@ -1812,6 +1800,133 @@ async function buscarClienteInventarioRG() {
 
     resultado.textContent =
       "No se pudo consultar el inventario del cliente.";
+
+  }
+
+}
+
+// CONECTAR BOTÓN DE BÚSQUEDA DE CLIENTES
+
+const btnBuscarClienteRG =
+  document.getElementById("btnBuscarClienteInventario");
+
+if (btnBuscarClienteRG) {
+  btnBuscarClienteRG.addEventListener(
+    "click",
+    buscarClienteInventarioRG
+  );
+}
+
+// ======================================================
+// INVENTARIO RG - RESUMEN GENERAL
+// ======================================================
+
+async function actualizarResumenInventarioRG() {
+
+  const resumen = document.getElementById(
+    "resumenInventarioRG"
+  );
+
+  if (!resumen) return;
+
+  resumen.textContent = "Actualizando inventario...";
+
+  try {
+
+    const configRef = doc(
+      db,
+      "configuracionBodega",
+      "estado"
+    );
+
+    const configSnap = await getDoc(configRef);
+
+    const maxCaja = configSnap.exists()
+      ? Number(configSnap.data().maxCaja) || 0
+      : 0;
+
+    const cajasSnap = await getDocs(
+      collection(db, COLECCION_CAJAS_RG)
+    );
+
+    let paquetesAlmacenados = 0;
+    let cajasOcupadas = 0;
+    let cajasVacias = 0;
+
+    cajasSnap.forEach(documento => {
+
+      const caja = documento.data();
+
+      const ocupados =
+        Number(caja.ocupados) || 0;
+
+      paquetesAlmacenados += ocupados;
+
+      if (ocupados > 0) {
+        cajasOcupadas++;
+      } else {
+        cajasVacias++;
+      }
+
+    });
+
+    const capacidadTotal =
+      maxCaja * MAX_PAQUETES_POR_CAJA_RG;
+
+    const espaciosDisponibles = Math.max(
+      0,
+      capacidadTotal - paquetesAlmacenados
+    );
+
+    const porcentaje = capacidadTotal > 0
+      ? Math.round(
+          paquetesAlmacenados / capacidadTotal * 100
+        )
+      : 0;
+
+    resumen.innerHTML = `
+      <h3>📦 Resumen de bodega</h3>
+
+      <p>
+        <strong>Paquetes almacenados:</strong>
+        ${paquetesAlmacenados}
+      </p>
+
+      <p>
+        <strong>Cajas creadas:</strong>
+        ${maxCaja}
+      </p>
+
+      <p>
+        <strong>Cajas ocupadas:</strong>
+        ${cajasOcupadas}
+      </p>
+
+      <p>
+        <strong>Cajas vacías:</strong>
+        ${cajasVacias}
+      </p>
+
+      <p>
+        <strong>Espacios disponibles:</strong>
+        ${espaciosDisponibles}
+      </p>
+
+      <p>
+        <strong>Ocupación de bodega:</strong>
+        ${porcentaje}%
+      </p>
+    `;
+
+  } catch (error) {
+
+    console.error(
+      "Error actualizando resumen:",
+      error
+    );
+
+    resumen.textContent =
+      "No se pudo actualizar el resumen del inventario.";
 
   }
 
