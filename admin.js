@@ -1346,7 +1346,7 @@ const datosUsuario = usuarioSnap.empty
         total: totalCliente,
         cajas: cajasActualizadas,
         actualizadaEn: serverTimestamp()
-      }, { merge: true });
+       });
 
       if (crearCajaNueva) {
         transaction.set(configRef, {
