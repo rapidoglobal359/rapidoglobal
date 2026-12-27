@@ -1476,7 +1476,7 @@ const datosUsuario = usuarioSnap.empty
         total: totalCliente,
         cajas: cajasActualizadas,
         actualizadaEn: serverTimestamp()
-      }, { merge: true });
+       });
 
       transaction.update(prealertaRef, {
         estado: nuevoEstado,
