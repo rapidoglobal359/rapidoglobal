@@ -4044,7 +4044,24 @@ async function abrirEscaner() {
                 const nuevoEstado =
                   selector.value;
 
+                // ==================================================
+// VALIDAR QUE EL ESTADO SEA DIFERENTE
+// ==================================================
 
+const estadoActual =
+  paquete.estado || "Prealertado";
+
+if (nuevoEstado === estadoActual) {
+
+  alert(
+    "⚠️ Este paquete ya tiene ese estado."
+  );
+
+  return;
+
+}
+
+                
                 try {
 
                 
