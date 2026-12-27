@@ -1536,7 +1536,13 @@ const datosUsuario = usuarioSnap.empty
       "El estado seleccionado no está permitido por el inventario."
     );
 
-  });
+});
+
+  // ACTUALIZAR RESUMEN GENERAL DE BODEGA
+
+  await actualizarResumenInventarioRG();
+
+  return resultado;
 
 }
 
