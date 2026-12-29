@@ -1225,7 +1225,11 @@ const datosUsuario = usuarioSnap.empty
 
     if (nuevoEstado === "Recibido en bodega") {
 
-      if (estadoActual !== "Prealertado") {
+    if (
+  estadoActual !== "Prealertado" &&
+  estadoActual !== "Llegó a Venezuela"
+) {
+      
         throw new Error(
           "Este paquete no está en estado Prealertado."
         );
