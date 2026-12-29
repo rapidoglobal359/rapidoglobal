@@ -1275,29 +1275,56 @@ const datosUsuario = usuarioSnap.empty
 
       let cajaElegida = null;
 
-      // Priorizar una caja donde el cliente
-      // ya tenga paquetes.
+      // ==========================================
+      // PRIORIDAD 1: RECUPERAR CAJA ORIGINAL
+      // ==========================================
 
-      const numerosCliente = Object.keys(cajasCliente)
-        .filter(numero => Number(cajasCliente[numero]) > 0)
-        .map(Number)
-        .sort((a, b) => a - b);
+      if (
+        estadoActual === "Llegó a Venezuela" &&
+        inventarioSnap.exists()
+      ) {
 
-      for (const numero of numerosCliente) {
+        const cajaOriginal = Number(
+          inventarioSnap.data().cajaNumero
+        );
 
-        const caja = cajas.find(item =>
-          item.numero === numero &&
+        cajaElegida = cajas.find(item =>
+          item.numero === cajaOriginal &&
           item.ocupados < MAX_PAQUETES_POR_CAJA_RG
         );
 
-        if (caja) {
-          cajaElegida = caja;
-          break;
+      }
+
+      // ==========================================
+      // PRIORIDAD 2: CAJA DONDE YA TENGA PAQUETES
+      // ==========================================
+
+      if (!cajaElegida) {
+
+        const numerosCliente = Object.keys(cajasCliente)
+          .filter(numero => Number(cajasCliente[numero]) > 0)
+          .map(Number)
+          .sort((a, b) => a - b);
+
+        for (const numero of numerosCliente) {
+
+          const caja = cajas.find(item =>
+            item.numero === numero &&
+            item.ocupados < MAX_PAQUETES_POR_CAJA_RG
+          );
+
+          if (caja) {
+            cajaElegida = caja;
+            break;
+          }
+
         }
 
       }
 
-      // Buscar cualquier otra caja disponible.
+      // ==========================================
+      // PRIORIDAD 3: CUALQUIER CAJA DISPONIBLE
+      // ==========================================
 
       if (!cajaElegida) {
 
@@ -1307,6 +1334,7 @@ const datosUsuario = usuarioSnap.empty
 
       }
 
+      
       let crearCajaNueva = false;
 
       // Si todas están llenas, crear la siguiente.
