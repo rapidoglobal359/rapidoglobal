@@ -1419,28 +1419,33 @@ const datosUsuario = usuarioSnap.empty
         fechaRecepcionBodega: serverTimestamp()
       });
 
-      transaction.set(movimientoRef, {
-        prealertaId: prealertaId,
-        tracking: tracking,
-        uid: uid,
-        nombreCliente: nombreCliente,
-        tipo: "entrada",
-        cajaDestino: cajaElegida.numero,
-        estadoAnterior: estadoActual,
-        estadoNuevo: nuevoEstado,
-        fecha: serverTimestamp()
-      });
 
-      return {
-        tipo: "entrada",
-        cliente: nombreCliente,
-        tracking: tracking,
-        cajaNumero: cajaElegida.numero,
-        paquetesCliente: totalCliente
-      };
+    const esDevolucion =
+  estadoActual === "Llegó a Venezuela";
 
-    }
+transaction.set(movimientoRef, {
+  prealertaId: prealertaId,
+  tracking: tracking,
+  uid: uid,
+  nombreCliente: nombreCliente,
+  tipo: esDevolucion ? "devolucion" : "entrada",
+  cajaDestino: cajaElegida.numero,
+  estadoAnterior: estadoActual,
+  estadoNuevo: nuevoEstado,
+  fecha: serverTimestamp()
+});
 
+return {
+  tipo: esDevolucion ? "devolucion" : "entrada",
+  cliente: nombreCliente,
+  tracking: tracking,
+  cajaNumero: cajaElegida.numero,
+  cajaCreada: crearCajaNueva,
+  paquetesCliente: totalCliente
+};
+
+}
+      
     // ==========================================
     // SALIDA DE BODEGA
     // ==========================================
