@@ -4711,18 +4711,43 @@ anunciarAlertaEscaneoRG("¡No encontrado!");
   );
     
 
-  // ALERTA DE VOZ SEGÚN EL NUEVO ESTADO
+   // ALERTA DE VOZ SEGÚN EL NUEVO ESTADO
 
 if (nuevoEstado === "Recibido en bodega") {
 
-  anunciarAlertaEscaneoRG(
-    "Paquete de " +
-    resultadoInventario.cliente +
-    " recibido en bodega. Tiene " +
-    resultadoInventario.paquetesCliente +
-    " paquetes almacenados. Asignado a la caja número " +
-    resultadoInventario.cajaNumero
-  );
+  if (resultadoInventario.tipo === "devolucion") {
+
+    const mensajeCaja =
+      resultadoInventario.cajaCreada
+        ? " Se creó una caja nueva, la número " +
+          resultadoInventario.cajaNumero + "."
+        : " Asignado nuevamente a la caja número " +
+          resultadoInventario.cajaNumero + ".";
+
+    anunciarAlertaEscaneoRG(
+      "Devolución de paquete de " +
+      resultadoInventario.cliente +
+      ". Tracking " +
+      resultadoInventario.tracking +
+      ". El paquete regresó al inventario." +
+      mensajeCaja +
+      " Ahora tiene " +
+      resultadoInventario.paquetesCliente +
+      " paquetes almacenados."
+    );
+
+  } else {
+
+    anunciarAlertaEscaneoRG(
+      "Paquete de " +
+      resultadoInventario.cliente +
+      " recibido en bodega. Tiene " +
+      resultadoInventario.paquetesCliente +
+      " paquetes almacenados. Asignado a la caja número " +
+      resultadoInventario.cajaNumero
+    );
+
+  }
 
 } else if (nuevoEstado === "Llegó a Venezuela") {
 
