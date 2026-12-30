@@ -4764,36 +4764,63 @@ anunciarAlertaEscaneoRG("¡No encontrado!");
     const estadoAnterior =
       paquete.estado || "Prealertado";
 
+
     let nuevoEstado = "";
 
-    if (estadoAnterior === "Prealertado") {
+if (modoDevolucionUSB_RG) {
 
-      nuevoEstado = "Recibido en bodega";
+  // MODO EXCLUSIVO DE DEVOLUCIÓN
 
-    } else if (
-      estadoAnterior === "Recibido en bodega"
-    ) {
+  if (estadoAnterior !== "Llegó a Venezuela") {
 
-      nuevoEstado = "Llegó a Venezuela";
+    resultadoEscaneoUSBRG.textContent =
+      "⚠️ Este paquete no está en estado Llegó a Venezuela. No se puede devolver.";
 
-    } else if (
-      estadoAnterior === "Llegó a Venezuela"
-    ) {
+    anunciarAlertaEscaneoRG(
+      "No se puede realizar la devolución. El paquete no ha llegado a Venezuela."
+    );
 
-      resultadoEscaneoUSBRG.textContent =
-        "⚠️ Este paquete ya llegó a Venezuela.";
+    return;
 
-      return;
+  }
 
-    } else {
+  nuevoEstado = "Recibido en bodega";
 
-      resultadoEscaneoUSBRG.textContent =
-        "❌ Estado anterior no reconocido.";
+} else {
 
-      return;
+  // FUNCIONAMIENTO NORMAL DEL ESCÁNER USB
 
-    }
+  if (estadoAnterior === "Prealertado") {
 
+    nuevoEstado = "Recibido en bodega";
+
+  } else if (
+    estadoAnterior === "Recibido en bodega"
+  ) {
+
+    nuevoEstado = "Llegó a Venezuela";
+
+  } else if (
+    estadoAnterior === "Llegó a Venezuela"
+  ) {
+
+    resultadoEscaneoUSBRG.textContent =
+      "⚠️ Este paquete ya llegó a Venezuela.";
+
+    return;
+
+  } else {
+
+    resultadoEscaneoUSBRG.textContent =
+      "❌ Estado anterior no reconocido.";
+
+    return;
+
+  }
+
+}
+
+    
     const resultadoInventario =
   await cambiarEstadoConInventarioRG(
     id,
