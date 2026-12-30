@@ -4601,6 +4601,13 @@ const btnActivarScannerUSBRG = document.getElementById(
   "btnActivarScannerUSB"
 );
 
+const btnActivarScannerUSBDevolucionRG =
+  document.getElementById(
+    "btnActivarScannerUSBDevolucion"
+  );
+
+let modoDevolucionUSB_RG = false;
+
 const resultadoEscaneoUSBRG = document.getElementById(
   "resultadoEscaneoUSB"
 );
