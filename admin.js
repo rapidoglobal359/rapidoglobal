@@ -4621,18 +4621,39 @@ if (
   btnActivarScannerUSBRG
 ) {
 
-  btnActivarScannerUSBRG.addEventListener(
-    "click",
-    () => {
 
-      scannerUSBInputRG.focus();
+btnActivarScannerUSBRG.addEventListener(
+  "click",
+  () => {
 
-      resultadoEscaneoUSBRG.textContent =
-        "🟢 Escáner USB activado. Listo para escanear.";
+    modoDevolucionUSB_RG = false;
 
-    }
-  );
+    scannerUSBInputRG.focus();
 
+    resultadoEscaneoUSBRG.textContent =
+      "🟢 Escáner USB normal activado. Listo para escanear.";
+
+  }
+);
+  
+btnActivarScannerUSBDevolucionRG.addEventListener(
+  "click",
+  () => {
+
+    modoDevolucionUSB_RG = true;
+
+    scannerUSBInputRG.focus();
+
+    resultadoEscaneoUSBRG.textContent =
+      "🔵 MODO DEVOLUCIÓN ACTIVADO. Escanea el paquete que regresará a bodega.";
+
+    anunciarAlertaEscaneoRG(
+      "Modo devolución activado. Escanee el paquete."
+    );
+
+  }
+);
+  
   scannerUSBInputRG.addEventListener(
     "keydown",
     async (event) => {
