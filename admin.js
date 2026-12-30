@@ -4142,6 +4142,40 @@ if (nuevoEstado === estadoActual) {
                documento.id,
                nuevoEstado
                );
+
+               // ==================================================
+// ALERTA DE VOZ - DEVOLUCIÓN A BODEGA
+// ESCÁNER DE CÁMARA
+// ==================================================
+
+if (
+  resultadoInventario.tipo === "devolucion"
+) {
+
+  const mensajeDevolucion =
+    "Devolución realizada. " +
+    "Paquete de " +
+    resultadoInventario.cliente +
+    " recibido nuevamente en bodega. " +
+    "Asignado a la caja número " +
+    resultadoInventario.cajaNumero +
+    ".";
+
+  const vozDevolucion =
+    new SpeechSynthesisUtterance(
+      mensajeDevolucion
+    );
+
+  vozDevolucion.lang = "es-ES";
+  vozDevolucion.rate = 0.9;
+  vozDevolucion.pitch = 1;
+
+  window.speechSynthesis.speak(
+    vozDevolucion
+  );
+
+}
+
                   
                   // ==================================================
                   // ACTUALIZAR DATOS LOCALES
