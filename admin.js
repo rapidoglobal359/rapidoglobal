@@ -4149,33 +4149,33 @@ if (nuevoEstado === estadoActual) {
 // ==================================================
 
 if (
+  nuevoEstado === "Recibido en bodega" &&
   resultadoInventario.tipo === "devolucion"
 ) {
 
-  const mensajeDevolucion =
-    "Devolución realizada. " +
-    "Paquete de " +
+  const mensajeCaja =
+    resultadoInventario.cajaCreada
+      ? " Se creó una caja nueva, la número " +
+        resultadoInventario.cajaNumero + "."
+      : " Asignado nuevamente a la caja número " +
+        resultadoInventario.cajaNumero + ".";
+
+  anunciarAlertaEscaneoRG(
+    "Devolución de paquete de " +
     resultadoInventario.cliente +
-    " recibido nuevamente en bodega. " +
-    "Asignado a la caja número " +
-    resultadoInventario.cajaNumero +
-    ".";
-
-  const vozDevolucion =
-    new SpeechSynthesisUtterance(
-      mensajeDevolucion
-    );
-
-  vozDevolucion.lang = "es-ES";
-  vozDevolucion.rate = 0.9;
-  vozDevolucion.pitch = 1;
-
-  window.speechSynthesis.speak(
-    vozDevolucion
+    ". Tracking " +
+    resultadoInventario.tracking +
+    ". El paquete regresó al inventario." +
+    mensajeCaja +
+    " Ahora tiene " +
+    resultadoInventario.paquetesCliente +
+    " paquetes almacenados."
   );
 
 }
 
+
+                  
                   
                   // ==================================================
                   // ACTUALIZAR DATOS LOCALES
