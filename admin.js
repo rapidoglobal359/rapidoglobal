@@ -1458,15 +1458,43 @@ return {
         );
       }
 
-      if (
-        !inventarioSnap.exists() ||
-        inventarioSnap.data().activo !== true
-      ) {
-        throw new Error(
-          "No se encontró este paquete activo en el inventario."
-        );
-      }
+      // ==========================================
+      // SALIDA DE PAQUETE ANTIGUO SIN INVENTARIO
+      // ==========================================
 
+     if (
+  !inventarioSnap.exists() ||
+  inventarioSnap.data().activo !== true
+) {
+       
+        transaction.update(prealertaRef, {
+          estado: nuevoEstado,
+          fechaLlegadaVenezuela: serverTimestamp()
+        });
+
+        transaction.set(movimientoRef, {
+          prealertaId: prealertaId,
+          tracking: tracking,
+          uid: uid,
+          nombreCliente: nombreCliente,
+          tipo: "salida_antigua",
+          cajaOrigen: null,
+          estadoAnterior: estadoActual,
+          estadoNuevo: nuevoEstado,
+          fecha: serverTimestamp()
+        });
+
+        return {
+          tipo: "salida_antigua",
+          cliente: nombreCliente,
+          tracking: tracking,
+          cajaNumero: null,
+          paquetesCliente: Number(datosCliente.total) || 0
+        };
+
+      }
+      
+     
       const inventario = inventarioSnap.data();
 
       const numeroCaja = Number(inventario.cajaNumero);
